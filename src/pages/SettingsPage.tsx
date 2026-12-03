@@ -2,6 +2,7 @@ import { Download, Eye, EyeOff, FileUp, HardDrive, Lock, LogOut, Moon, Palette, 
 import { useEffect, useRef, useState } from 'react';
 import { Badge, Card, CardHeader, Notice, PageHeader, Segmented } from '@/components/common/ui';
 import { SYNC_STATUS } from '@/components/common/status';
+import { SemesterSwitcher } from '@/components/common/SemesterSwitcher';
 import { clearAllLocalData, storageAvailable } from '@/database/db';
 import { buildExport, downloadJson } from '@/services/data/exportData';
 import { ManualImportConnector, parseExportFile } from '@/services/vtop/manualImportConnector';
@@ -83,7 +84,8 @@ export function SettingsPage() {
               <dt className="muted">Programme</dt><dd>{p.programme ?? '—'}</dd>
               <dt className="muted">Branch</dt><dd>{p.branch ?? '—'}</dd>
               <dt className="muted">School</dt><dd>{p.school ?? '—'}</dd>
-              <dt className="muted">Semester</dt><dd>{data.dataset.semesters.find((s) => s.id === p.currentSemesterId)?.name ?? p.currentSemesterId}</dd>
+              <dt className="muted">Current semester</dt><dd>{data.dataset.semesters.find((s) => s.id === p.currentSemesterId)?.name ?? p.currentSemesterId}</dd>
+              <dt className="muted">Viewing</dt><dd><SemesterSwitcher className="py-1" /></dd>
               <dt className="muted">Academic year</dt><dd>{p.academicYear ?? '—'}</dd>
             </dl>
           ) : <p className="text-sm muted">No profile synced.</p>}

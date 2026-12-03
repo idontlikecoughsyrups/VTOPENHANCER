@@ -8,6 +8,9 @@ import { attendanceInsight, calculateAttendance } from '@/services/attendance/ca
 import { useData } from '@/stores/dataStore';
 import { useSettings } from '@/stores/settingsStore';
 import type { AttendanceStatus } from '@/types/models';
+import { TrendChart } from '@/components/attendance/TrendChart';
+import { ChangesCard } from '@/components/common/ChangesCard';
+import { weeklyTrend } from '@/services/sync/changes';
 import { formatDate, parseISODate, toISODate } from '@/utils/date';
 import { pct } from '@/utils/format';
 
@@ -185,6 +188,10 @@ function HistoryPanel({ courseId }: { courseId: string }) {
             ))}
           </ul>
 
+          <h3 className="mt-6 mb-1 text-sm font-semibold">Attendance trend</h3>
+          <p className="mb-2 text-xs muted">Cumulative % at the end of each week, derived from day-wise records (present and on-duty counted as attended).</p>
+          <TrendChart points={weeklyTrend(records)} target={targetPct} label={row.course.title} />
+
           <h3 className="mt-6 mb-2 text-sm font-semibold">Monthly summary</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -267,6 +274,7 @@ export function AttendancePage() {
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">{current && <HistoryPanel key={current} courseId={current} />}</div>
             <div className="space-y-4">
+              <ChangesCard only="attendance" />
               <WhatIfCalculator />
               <RulesNote />
             </div>
