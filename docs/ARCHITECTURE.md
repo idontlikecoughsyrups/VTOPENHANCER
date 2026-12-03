@@ -31,7 +31,7 @@ Nothing leaves the device. There is no server.
 |---|---|---|
 | `MockVtopConnector` | Working | Fictional, clearly labelled sample data. `meta.sourcePortal = "mock"`. |
 | `ManualImportConnector` | Working | Imports a VTOP Enhancer export JSON. Calendar PDF / ICS planned. |
-| `VtopccConnector` | Skeleton | Talks to the extension. Every module reports *Unavailable* until verified. |
+| `VtopccConnector` | Framework done | Talks to the extension. Every module reports *Unavailable* until its parser is verified. |
 
 Switching source starts from an empty dataset, so sample records can never appear as real ones.
 
@@ -80,7 +80,7 @@ src/
   data/mock/      sample dataset generator
   types/          Zod models
   utils/          dates, formatting
-extension/        MV3 connector (skeleton)
+extension/        MV3 connector (src/ → dist/ via npm run build:extension)
 tests/            Vitest unit + integration tests
 docs/             this file, SECURITY.md, VTOPCC_VERIFICATION.md
 ```
@@ -92,5 +92,5 @@ docs/             this file, SECURITY.md, VTOPCC_VERIFICATION.md
 | 1 Foundation | Done: shell, all ten sections, sample data, design system |
 | 2 Academic intelligence | Done: calculators, analytics, change detection, attendance trends, semester switching |
 | 3 Local-first | Done: IndexedDB, service worker (offline verified by e2e), export/import, clear data, Web Crypto encryption + app lock |
-| 4 VTOPCC integration | Not started beyond the protocol skeleton. Needs a real authorized session |
+| 4 VTOPCC integration | Framework done (bridge, content script, queue, session classifier, parser registry, fixture harness). Parsers need a real authorized session: see VTOPCC_VERIFICATION.md |
 | 5 Release | Not started |

@@ -13,8 +13,8 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["vite/client", "vitest/globals"],
+    "types": ["vite/client", "vitest/globals", "chrome"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "tests", "build", "vite.config.ts"]
+  "include": ["src", "tests", "build", "extension/src", "vite.config.ts", "vite.extension.config.ts"]
 }
