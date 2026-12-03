@@ -1,8 +1,10 @@
-import { Download, Eye, EyeOff, FileUp, HardDrive, Lock, LogOut, Moon, Palette, PieChart, Shield, Trash2, User } from 'lucide-react';
+import { Download, Eye, EyeOff, FileUp, HardDrive, LogOut, Moon, Palette, PieChart, Shield, Trash2, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Badge, Card, CardHeader, Notice, PageHeader, Segmented } from '@/components/common/ui';
 import { SYNC_STATUS } from '@/components/common/status';
 import { SemesterSwitcher } from '@/components/common/SemesterSwitcher';
+import { SecurityCard } from '@/components/common/SecurityCard';
+import { useLock } from '@/services/security/appLock';
 import { clearAllLocalData, storageAvailable } from '@/database/db';
 import { buildExport, downloadJson } from '@/services/data/exportData';
 import { ManualImportConnector, parseExportFile } from '@/services/vtop/manualImportConnector';
@@ -61,6 +63,7 @@ export function SettingsPage() {
 
   async function clearAll() {
     await clearAllLocalData();
+    useLock.setState({ configured: false, phase: 'unlocked' });
     data.resetAll();
     settings.reset();
     setConfirmClear(false);
@@ -120,13 +123,9 @@ export function SettingsPage() {
           ))}
         </Card>
 
-        <Card>
-          <CardHeader icon={Lock} title="Security" />
-          <Toggle label="App lock with passphrase" checked={false} onChange={() => undefined} disabled />
-          <Toggle label="Encrypt local data (Web Crypto)" checked={false} onChange={() => undefined} disabled />
-          <p className="mt-2 text-xs muted">Not built yet (Phase 3). Local data is currently <strong>not encrypted</strong>; it is protected only by your device and browser profile.</p>
+        <SecurityCard>
           <Toggle label="Sync automatically when back online" checked={settings.autoSyncOnReconnect} onChange={(v) => settings.update({ autoSyncOnReconnect: v })} />
-        </Card>
+        </SecurityCard>
 
         <Card>
           <CardHeader icon={HardDrive} title="Data on this device" subtitle={storageAvailable ? `IndexedDB${usage ? ` · ${usage}` : ''}` : 'IndexedDB unavailable: data lasts only for this session'} />

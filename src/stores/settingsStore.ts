@@ -35,6 +35,6 @@ export const useSettings = create<SettingsState>()(
       update: (patch) => set(patch),
       reset: () => set(DEFAULT_SETTINGS),
     }),
-    { name: 'settings', storage: createJSONStorage(() => idbStorage), version: 1 },
+    { name: 'settings', storage: createJSONStorage(() => idbStorage), version: 1, skipHydration: true },
   ),
 );

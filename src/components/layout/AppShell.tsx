@@ -11,6 +11,7 @@ import { useData } from '@/stores/dataStore';
 import { relativeTime } from '@/utils/date';
 import { FreshnessBadge, OfflineBadge } from '@/components/common/status';
 import { MODULE_LABEL } from '@/services/vtop/types';
+import { useUpdateBanner } from '@/stores/updateStore';
 
 function Logo({ compact }: { compact?: boolean }) {
   return (
@@ -140,6 +141,17 @@ function TopBar() {
   );
 }
 
+function UpdateBanner() {
+  const apply = useUpdateBanner((s) => s.apply);
+  if (!apply) return null;
+  return (
+    <div className="flex items-center justify-center gap-3 bg-accent-600 px-4 py-2 text-sm text-white" role="status">
+      A new version of VTOP Enhancer is ready.
+      <button className="rounded-lg bg-white/15 px-2.5 py-1 font-medium hover:bg-white/25" onClick={apply}>Reload</button>
+    </div>
+  );
+}
+
 export function AppShell() {
   const now = useNow(60_000);
   const unread = useNotifications(now).filter((n) => !n.read).length;
@@ -151,6 +163,7 @@ export function AppShell() {
       <Sidebar unread={unread} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
+        <UpdateBanner />
         <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-28 md:px-6 md:pb-10">
           <Outlet />
         </main>
