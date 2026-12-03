@@ -1,8 +1,8 @@
 /**
  * VTOP Chennai connector: talks to the VTOP Enhancer browser extension.
  *
- * STATUS: protocol skeleton only. No VTOPCC page has been verified yet, so every module
- * reports "unavailable". Nothing here contacts vtopcc.vit.ac.in directly: a web page on
+ * STATUS: the bridge, request queue, session classifier and parser registry exist, but no
+ * VTOPCC page has been verified yet, so every module reports "unavailable". Nothing here contacts vtopcc.vit.ac.in directly: a web page on
  * another origin cannot read VTOP's authenticated pages (same-origin policy, cookie scope).
  * The extension, scoped to https://vtopcc.vit.ac.in/*, does the reading inside the student's
  * own logged-in tab and hands back parsed academic records only.
@@ -11,6 +11,8 @@
  */
 import type { SyncModule } from '@/types/models';
 import type { ConnectorAvailability, ModuleResult, SessionState, VtopConnector } from './types';
+import type { BridgeRequest, BridgeResponse } from './vtopcc/protocol';
+import { verifiedModules } from './vtopcc/parsers';
 
 export const VTOPCC_ORIGIN = 'https://vtopcc.vit.ac.in';
 export const VTOPCC_LOGIN_URL = `${VTOPCC_ORIGIN}/vtop/`;
@@ -18,15 +20,8 @@ export const VTOPCC_LOGIN_URL = `${VTOPCC_ORIGIN}/vtop/`;
 /** Set at build time once the extension is published / loaded unpacked. */
 const EXTENSION_ID: string | undefined = import.meta.env.VITE_VTOP_EXTENSION_ID;
 
-/** Modules whose parser has been verified against a real authorized session. None yet. */
-export const VERIFIED_MODULES: ReadonlySet<SyncModule> = new Set<SyncModule>();
-
-type BridgeRequest = { type: 'PING' } | { type: 'SESSION' } | { type: 'FETCH'; module: SyncModule; semesterId: string | null };
-type BridgeResponse =
-  | { ok: true; version: string }
-  | { ok: true; session: SessionState }
-  | { ok: true; records: unknown[] }
-  | { ok: false; error: string; code?: 'REAUTH' | 'UNSUPPORTED' | 'PORTAL_CHANGED' | 'NETWORK' };
+/** Modules the app will ask for: those whose parser is marked verified in the registry. */
+export const VERIFIED_MODULES: ReadonlySet<SyncModule> = new Set<SyncModule>(verifiedModules());
 
 interface ChromeLike {
   runtime?: { sendMessage?: (id: string, msg: unknown, cb: (res: unknown) => void) => void; lastError?: { message?: string } };
@@ -74,6 +69,8 @@ export class VtopccConnector implements VtopConnector {
     if (!res.ok) {
       if (res.code === 'REAUTH') return { kind: 'reauth', reason: 'Your VTOP session has expired. Log in again on VTOP.' };
       if (res.code === 'PORTAL_CHANGED') return { kind: 'error', error: 'VTOP page layout changed; this module needs an update.', retryable: false };
+      if (res.code === 'NO_VTOP_TAB') return { kind: 'reauth', reason: 'Open VTOP in a tab and log in, then sync again.' };
+      if (res.code === 'UNSUPPORTED') return { kind: 'unavailable', reason: res.error };
       return { kind: 'error', error: res.error, retryable: res.code === 'NETWORK' };
     }
     return 'records' in res ? { kind: 'ok', records: res.records } : { kind: 'error', error: 'Unexpected response.', retryable: false };

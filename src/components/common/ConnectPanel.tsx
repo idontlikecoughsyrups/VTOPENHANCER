@@ -9,6 +9,7 @@ import { Card, Notice } from './ui';
 export function ConnectPanel() {
   const { run, syncing, error } = useSyncAction();
   const [vtopMsg, setVtopMsg] = useState<string | null>(null);
+  const [extFound, setExtFound] = useState(false);
   const [importErr, setImportErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -17,7 +18,8 @@ export function ConnectPanel() {
     window.open(VTOPCC_LOGIN_URL, '_blank', 'noopener,noreferrer');
     const c = new VtopccConnector();
     const a = await c.availability();
-    setVtopMsg(a.available ? 'Extension found. After you log in on VTOP, press Sync.' : a.reason);
+    setExtFound(a.available);
+    setVtopMsg(a.available ? 'Extension found. Log in on the VTOP tab, then press Sync from VTOP.' : a.reason);
   }
 
   async function onFile(f: File | undefined) {
@@ -64,6 +66,11 @@ export function ConnectPanel() {
         </Card>
       </div>
 
+      {extFound && (
+        <div className="mt-4 text-center">
+          <button className="btn-primary" disabled={syncing} onClick={() => void run(new VtopccConnector())}>{syncing ? 'Syncing…' : 'Sync from VTOP'}</button>
+        </div>
+      )}
       {(vtopMsg || importErr || error) && (
         <Notice tone="amber" className="mt-4">
           {vtopMsg ?? importErr ?? error}
