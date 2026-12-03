@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "VTOP Enhancer Connector (unofficial)",
+  "version": "0.1.0",
+  "description": "Reads academic pages from YOUR logged-in VTOP Chennai session and passes them to the VTOP Enhancer app on this device. Never reads passwords. Not an official VIT product.",
+  "minimum_chrome_version": "116",
+  "background": { "service_worker": "background/service-worker.js", "type": "module" },
+  "host_permissions": ["https://vtopcc.vit.ac.in/*"],
+  "permissions": [],
+  "externally_connectable": {
+    "matches": ["http://localhost:5173/*", "http://localhost:4173/*"]
+  }
+}
