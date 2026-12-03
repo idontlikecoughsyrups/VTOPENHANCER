@@ -15,6 +15,8 @@ import { useSettings } from '@/stores/settingsStore';
 import { formatDate, formatDuration, formatTime, greeting, relativeDays, relativeTime } from '@/utils/date';
 import { maskRegNo, pct, plural } from '@/utils/format';
 import type { SyncModule } from '@/types/models';
+import { SemesterSwitcher } from '@/components/common/SemesterSwitcher';
+import { hasChanges } from '@/services/sync/changes';
 
 function Header() {
   const now = useNow();
@@ -25,7 +27,8 @@ function Header() {
   const online = useOnline();
   const mode = useData((s) => s.mode);
   const { run, syncing, canSync, error } = useSyncAction();
-  const sem = semesters.find((s) => s.id === profile?.currentSemesterId);
+  const syncedSem = useData((s) => s.syncedSemesterId);
+  const sem = semesters.find((s) => s.id === (syncedSem ?? profile?.currentSemesterId));
   return (
     <div className="mb-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -39,7 +42,8 @@ function Header() {
           </div>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <SemesterSwitcher className="py-1 text-xs" />
             <FreshnessBadge freshness={freshness} />
             <span className="text-xs muted">{last ? `Last sync ${relativeTime(last, now)}` : 'Never synced'}</span>
           </div>
@@ -258,6 +262,7 @@ function SyncCard() {
   const outcomes = useData((s) => s.moduleOutcomes);
   const logs = useData((s) => s.syncLogs);
   const last = useData((s) => s.lastSuccessfulSync);
+  const changes = useData((s) => s.lastChanges);
   const problems = (Object.entries(outcomes) as [SyncModule, (typeof outcomes)[SyncModule]][]).filter(([, o]) => o && o.status !== 'synced');
   return (
     <Card>
@@ -266,6 +271,7 @@ function SyncCard() {
         <div className="flex justify-between"><dt className="muted">Connection</dt><dd className="flex items-center gap-1.5">{online ? <><Wifi className="size-4 text-emerald-600" aria-hidden /> Online</> : <><WifiOff className="size-4 text-amber-600" aria-hidden /> Offline</>}</dd></div>
         <div className="flex justify-between"><dt className="muted">Last successful sync</dt><dd>{last ? relativeTime(last, now) : 'Never'}</dd></div>
         <div className="flex justify-between"><dt className="muted">Records updated</dt><dd>{logs[0]?.recordsUpdated ?? 0}</dd></div>
+        {hasChanges(changes) && <div className="flex justify-between"><dt className="muted">Last changes</dt><dd>{changes!.attendance.length} attendance · {changes!.marks.length} marks · {changes!.timetable.length} timetable</dd></div>}
       </dl>
       <div className="mt-4">
         {problems.length === 0 ? (

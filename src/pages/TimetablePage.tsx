@@ -5,6 +5,7 @@ import { Badge, Card, EmptyState, PageHeader, Segmented } from '@/components/com
 import { useNow } from '@/hooks/useNow';
 import { scheduleFor, type ScheduledClass } from '@/services/insights';
 import { useData } from '@/stores/dataStore';
+import { ChangesCard } from '@/components/common/ChangesCard';
 import { WEEKDAYS, WEEKDAY_LABEL, addDays, formatDuration, formatTime, minutesOf, weekdayOf } from '@/utils/date';
 import type { Weekday } from '@/types/models';
 
@@ -131,7 +132,7 @@ export function TimetablePage() {
       ) : (
         <FullView />
       )}
-      <p className="mt-6 text-xs muted">Timetable change detection after each sync arrives with local snapshot history (Phase 3).</p>
+      {has && <div className="mt-6 max-w-2xl"><ChangesCard only="timetable" /></div>}
     </>
   );
 }

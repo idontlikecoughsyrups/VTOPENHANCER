@@ -1,6 +1,7 @@
 /** Pure derivations from the dataset. No React, so they're easy to test. */
 import type { AcademicDataset, AppNotification, Course, PersonalReminder, TimetableEntry, UserSettings } from '@/types/models';
 import { calculateAttendance, overallAttendance, type AttendanceResult } from '@/services/attendance/calculator';
+import type { SyncChanges } from '@/services/sync/changes';
 import { addDays, daysBetween, minutesOf, nowMinutes, parseISODate, toISODate, weekdayOf } from '@/utils/date';
 
 export interface CourseAttendanceRow {
@@ -126,7 +127,7 @@ export function assignmentUrgency(a: { status: string; dueDate: string }, now: D
 export function deriveNotifications(
   ds: AcademicDataset,
   settings: UserSettings,
-  ctx: { now: Date; lastSuccessfulSync: string | null; lastResult: string | null },
+  ctx: { now: Date; lastSuccessfulSync: string | null; lastResult: string | null; changes?: SyncChanges | null },
 ): AppNotification[] {
   const out: AppNotification[] = [];
   const at = ctx.lastSuccessfulSync ?? ctx.now.toISOString();
@@ -152,6 +153,16 @@ export function deriveNotifications(
   for (const c of ds.calendar) {
     const n = daysBetween(ctx.now, parseISODate(c.startDate));
     if (n >= 0 && n <= 3) out.push({ id: `cal-${c.id}`, kind: 'calendar-event', title: c.title, body: n === 0 ? 'Today' : `In ${n} day(s)`, createdAt: at, read: false, link: '/calendar' });
+  }
+  const ch = ctx.changes;
+  if (ch) {
+    const cname = (id: string) => ds.courses.find((c) => c.id === id)?.title ?? id;
+    if (ch.timetable.length)
+      out.push({ id: `tt-${ch.syncId}`, kind: 'timetable-changed', title: 'Your timetable changed', body: ch.timetable.slice(0, 3).map((t) => `${cname(t.courseId)} ${t.kind} (${t.day})`).join('; '), createdAt: ch.at, read: false, link: '/timetable' });
+    for (const m of ch.marks)
+      out.push({ id: `mark-${m.assessmentId}-${m.obtained}`, kind: 'marks-new', title: m.previous === null ? `New marks: ${m.name}` : `Marks updated: ${m.name}`, body: `${cname(m.courseId)}: ${m.obtained}/${m.maxMarks}${m.previous !== null ? ` (was ${m.previous})` : ''}`, createdAt: ch.at, read: false, link: '/marks' });
+    for (const e of ch.exams)
+      out.push({ id: `examchg-${e.examId}-${e.detail}`, kind: 'exam-upcoming', title: `${e.examType} updated: ${cname(e.courseId)}`, body: e.detail, createdAt: ch.at, read: false, link: '/exams' });
   }
   if (ctx.lastResult === 'failed' || ctx.lastResult === 'reauth-required')
     out.push({ id: `sync-fail-${ctx.lastResult}`, kind: 'sync-failed', title: ctx.lastResult === 'reauth-required' ? 'VTOP session expired' : 'Last sync failed', body: 'Showing previously synced data.', createdAt: ctx.now.toISOString(), read: false, link: '/settings' });

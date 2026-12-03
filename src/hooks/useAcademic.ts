@@ -20,13 +20,14 @@ export function useNotifications(now: Date) {
   const lastResult = useData((s) => s.lastResult);
   const read = useData((s) => s.readNotificationIds);
   const dismissed = useData((s) => s.dismissedNotificationIds);
+  const changes = useData((s) => s.lastChanges);
   const settings = useSettings();
   const day = now.toDateString();
   return useMemo(() => {
-    const all = deriveNotifications(dataset, settings, { now, lastSuccessfulSync, lastResult });
+    const all = deriveNotifications(dataset, settings, { now, lastSuccessfulSync, lastResult, changes });
     return all.filter((n) => !dismissed.includes(n.id)).map((n) => ({ ...n, read: read.includes(n.id) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataset, settings, lastSuccessfulSync, lastResult, read, dismissed, day]);
+  }, [dataset, settings, lastSuccessfulSync, lastResult, changes, read, dismissed, day]);
 }
 
 export type Freshness = 'sample' | 'imported' | 'live' | 'cached' | 'none';
