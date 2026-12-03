@@ -58,8 +58,7 @@ Every synced record carries `meta`: `sourcePortal`, `sourceModule`, `semesterId`
 
 ## 6. Storage
 
-Phase 1: Zustand slices persisted as JSON documents in IndexedDB (Dexie `kv` table), memory fallback when IndexedDB is unavailable.
-Phase 3: per-entity tables with indexes, snapshot history (for "changed since last sync"), service worker, optional Web Crypto encryption + app lock.
+Zustand slices persisted as JSON documents in IndexedDB (Dexie `kv` table), memory fallback when IndexedDB is unavailable. Stores hydrate only after the storage bootstrap decides whether the app is locked. With the app lock on, every document is AES-GCM encrypted (see SECURITY.md). Per-sync attendance snapshots and the latest change set are kept for history and "changed since last sync" views. A hand-written service worker precaches the built app shell (`build/serviceWorkerPlugin.ts`).
 
 ## 7. Project structure
 
@@ -91,7 +90,7 @@ docs/             this file, SECURITY.md, VTOPCC_VERIFICATION.md
 | Phase | Status |
 |---|---|
 | 1 Foundation | Done: shell, all ten sections, sample data, design system |
-| 2 Academic intelligence | Largely done early: attendance calculator and analytics, calendar, timetable, marks, GPA, exams |
-| 3 Local-first | Partial: IndexedDB persistence, export/import, clear data, offline indicator. Service worker, encryption, app lock, snapshots pending |
+| 2 Academic intelligence | Done: calculators, analytics, change detection, attendance trends, semester switching |
+| 3 Local-first | Done: IndexedDB, service worker (offline verified by e2e), export/import, clear data, Web Crypto encryption + app lock |
 | 4 VTOPCC integration | Not started beyond the protocol skeleton. Needs a real authorized session |
 | 5 Release | Not started |

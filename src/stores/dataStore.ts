@@ -131,6 +131,7 @@ export const useData = create<DataState>()(
     }),
     {
       name: 'academic-data',
+      skipHydration: true,
       storage: createJSONStorage(() => idbStorage),
       version: 1,
       partialize: (s) => {

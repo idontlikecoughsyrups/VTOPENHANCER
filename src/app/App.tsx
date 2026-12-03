@@ -5,7 +5,6 @@ import { AppShell } from '@/components/layout/AppShell';
 import { RequireData } from '@/components/common/RequireData';
 import { useOnline } from '@/hooks/useOnline';
 import { useSyncAction } from '@/hooks/useSyncAction';
-import { useData } from '@/stores/dataStore';
 import { useSettings } from '@/stores/settingsStore';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { AttendancePage } from '@/pages/AttendancePage';
@@ -18,22 +17,17 @@ import { AssignmentsPage } from '@/pages/AssignmentsPage';
 import { NotificationsPage } from '@/pages/NotificationsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { LockScreen } from '@/components/common/LockScreen';
+import { bootstrapStorage, useLock } from '@/services/security/appLock';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { networkMode: 'offlineFirst', retry: 1 } } });
 
-function useHydrated() {
-  const [ok, setOk] = useState(() => useData.persist.hasHydrated() && useSettings.persist.hasHydrated());
+function useBootstrap() {
+  const phase = useLock((s) => s.phase);
   useEffect(() => {
-    const check = () => setOk(useData.persist.hasHydrated() && useSettings.persist.hasHydrated());
-    const a = useData.persist.onFinishHydration(check);
-    const b = useSettings.persist.onFinishHydration(check);
-    check();
-    return () => {
-      a();
-      b();
-    };
+    void bootstrapStorage();
   }, []);
-  return ok;
+  return phase;
 }
 
 function useThemeEffect() {
@@ -91,8 +85,9 @@ function Shell() {
 }
 
 export function App() {
-  const hydrated = useHydrated();
-  if (!hydrated) return <div className="grid min-h-dvh place-items-center text-sm muted" role="status">Loading your data…</div>;
+  const phase = useBootstrap();
+  if (phase === 'locked') return <LockScreen />;
+  if (phase === 'checking') return <div className="grid min-h-dvh place-items-center text-sm muted" role="status">Loading your data…</div>;
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
