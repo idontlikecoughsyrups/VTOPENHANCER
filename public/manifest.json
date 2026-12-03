@@ -1,0 +1,10 @@
+{
+  "name": "VTOP Enhancer",
+  "short_name": "VTOP Enhancer",
+  "description": "Your entire VIT academic life, simplified. Independent student project, not an official VIT product.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
